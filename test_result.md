@@ -101,3 +101,62 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Add diet type selection (lose weight, gain weight, normal) to meal suggestions app, suggest multiple meals instead of one, and ensure Gemini responses use Arabic numerals (1,2,3) with Arabic alphabet"
+
+backend:
+  - task: "Update Gemini service to handle diet type parameter"  
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/services/geminiService.ts"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Modified buildMoroccanPrompt to accept dietType parameter and map to dietary goals (lose_weight, gain_weight, maintain_weight). Updated prompt to request 2-3 meals instead of 1 and enforce Arabic numerals usage."
+
+  - task: "Update Gemini service to suggest multiple meals"
+    implemented: true  
+    working: "NA"
+    file: "/app/frontend/src/services/geminiService.ts"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Modified parseMoroccanRecipes to handle multiple meal blocks separated by === Meal N ===. Updated fallback recipes to return 3 options instead of 1."
+
+frontend:
+  - task: "Add diet type selection to PreferencesForm"
+    implemented: true
+    working: "NA" 
+    file: "/app/frontend/src/components/PreferencesForm.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Added dietType field to preferences interface and added diet type selection dropdown with options: إنقاص الوزن (lose_weight), زيادة الوزن (gain_weight), الحفاظ على الوزن (maintain_weight)"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Add diet type selection to PreferencesForm"
+    - "Update Gemini service to handle diet type parameter"
+    - "Update Gemini service to suggest multiple meals"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Implemented diet type selection in PreferencesForm and updated Gemini service to handle diet types and suggest 2-3 meals with Arabic numerals. Ready for backend testing to verify Gemini API integration works correctly with new parameters."
