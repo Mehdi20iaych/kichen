@@ -153,6 +153,26 @@ User Input:
     }
   }
 
+  private calculateCaloriePercentage(calories: number, dietType: string = 'maintain_weight'): number {
+    // Standard daily calorie needs based on diet type
+    let dailyCalories = 2000; // Default
+    
+    switch (dietType) {
+      case 'lose_weight':
+        dailyCalories = 1500; // Lower calorie target for weight loss
+        break;
+      case 'gain_weight':
+        dailyCalories = 2500; // Higher calorie target for weight gain
+        break;
+      case 'maintain_weight':
+      default:
+        dailyCalories = 2000; // Standard maintenance calories
+        break;
+    }
+    
+    return Math.round((calories / dailyCalories) * 100);
+  }
+
   private parseMoroccanRecipes(text: string): Recipe[] {
     const recipes: Recipe[] = [];
     
