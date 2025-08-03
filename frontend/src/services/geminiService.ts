@@ -154,12 +154,29 @@ User Input:
     const recipes: Recipe[] = [];
     
     try {
-      const recipe = this.parseMoroccanRecipeBlock(text);
-      if (recipe) {
-        recipes.push(recipe);
+      // Split by meal separators
+      const mealBlocks = text.split(/=== Meal \d+ ===/);
+      
+      // Skip the first empty block and process each meal
+      for (let i = 1; i < mealBlocks.length; i++) {
+        const mealBlock = mealBlocks[i].trim();
+        if (mealBlock) {
+          const recipe = this.parseMoroccanRecipeBlock(mealBlock);
+          if (recipe) {
+            recipes.push(recipe);
+          }
+        }
+      }
+      
+      // If no meals found in the expected format, try parsing as single block
+      if (recipes.length === 0) {
+        const recipe = this.parseMoroccanRecipeBlock(text);
+        if (recipe) {
+          recipes.push(recipe);
+        }
       }
     } catch (error) {
-      console.error('Error parsing Moroccan recipe:', error);
+      console.error('Error parsing Moroccan recipes:', error);
     }
 
     return recipes.length > 0 ? recipes : this.getMoroccanFallbackRecipes();
