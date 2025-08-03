@@ -3,7 +3,8 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Clock, Users, ChefHat, Youtube, Instagram, Facebook, Zap, Globe } from 'lucide-react';
+import { Clock, Users, ChefHat, Youtube, Instagram, Facebook, Zap, Globe, Heart } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
 import type { Recipe } from '@/services/geminiService';
 
 interface RecipeCardProps {
@@ -12,6 +13,8 @@ interface RecipeCardProps {
 
 export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
   const [showArabic, setShowArabic] = useState(true);
+  const [isFavorited, setIsFavorited] = useState(false);
+  const { toast } = useToast();
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -58,26 +61,46 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
     }
   };
 
+  const toggleFavorite = () => {
+    setIsFavorited(!isFavorited);
+    toast({
+      title: isFavorited ? "تم إزالة الوصفة من المفضلة" : "تم إضافة الوصفة للمفضلة",
+      description: isFavorited ? "يمكنك إضافتها مرة أخرى لاحقاً" : "يمكنك العثور عليها في المفضلة",
+    });
+  };
+
   return (
-    <Card className="p-6 arabic hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+    <Card className="p-6 arabic hover:shadow-xl transition-all duration-500 transform hover:scale-[1.02] slide-in group">
       {/* Header */}
       <div className="flex justify-between items-start mb-4">
         <div className="flex-1">
-          <h3 className="text-2xl font-bold text-primary mb-2">
+          <h3 className="text-2xl font-bold text-primary mb-2 group-hover:text-spice-orange transition-colors">
             {showArabic ? recipe.nameArabic : recipe.name}
           </h3>
           <p className="text-muted-foreground">
             {showArabic ? recipe.descriptionArabic : recipe.description}
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setShowArabic(!showArabic)}
-          className="mr-2"
-        >
-          {showArabic ? 'EN' : 'عربي'}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleFavorite}
+            className={`transition-all duration-300 ${
+              isFavorited ? 'text-red-500 border-red-500 hover:bg-red-50' : 'hover:text-red-500'
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${isFavorited ? 'fill-current' : ''}`} />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowArabic(!showArabic)}
+            className="hover:bg-gradient-secondary transition-all duration-300"
+          >
+            {showArabic ? 'EN' : 'عربي'}
+          </Button>
+        </div>
       </div>
 
       {/* Recipe Info */}
@@ -90,7 +113,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
           <Users className="h-4 w-4 text-primary" />
           <span>{recipe.servings} أشخاص</span>
         </div>
-        <Badge className={getDifficultyColor(recipe.difficulty)}>
+        <Badge className={`${getDifficultyColor(recipe.difficulty)} transition-all duration-300 hover:scale-105`}>
           <ChefHat className="h-3 w-3 ml-1" />
           {getDifficultyText(recipe.difficulty)}
         </Badge>
@@ -132,7 +155,10 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
 
       {/* Video Links */}
       <div>
-        <h4 className="font-semibold mb-3 text-primary">شاهد الفيديوهات:</h4>
+        <h4 className="font-semibold mb-3 text-primary flex items-center gap-2">
+          <Globe className="h-4 w-4" />
+          شاهد الفيديوهات:
+        </h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {recipe.videoLinks.youtube && (
             <Button

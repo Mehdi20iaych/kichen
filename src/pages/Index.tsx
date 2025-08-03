@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChefHatIcon } from '@/components/ui/chef-hat';
 import { IngredientSelector } from '@/components/IngredientSelector';
 import { PreferencesForm } from '@/components/PreferencesForm';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
 import { GeminiService, type Recipe } from '@/services/geminiService';
-import { Loader2, Sparkles, Utensils } from 'lucide-react';
+import { Loader2, Sparkles, Utensils, ArrowRight, ArrowLeft } from 'lucide-react';
 
 const Index = () => {
   const [step, setStep] = useState(1);
@@ -16,6 +16,7 @@ const Index = () => {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(false);
   const [followUpQuestion, setFollowUpQuestion] = useState('');
+  const [isAnimating, setIsAnimating] = useState(false);
   const { toast } = useToast();
 
   const geminiService = new GeminiService();
@@ -29,7 +30,19 @@ const Index = () => {
       });
       return;
     }
-    setStep(step + 1);
+    setIsAnimating(true);
+    setTimeout(() => {
+      setStep(step + 1);
+      setIsAnimating(false);
+    }, 300);
+  };
+
+  const handlePrevious = () => {
+    setIsAnimating(true);
+    setTimeout(() => {
+      setStep(step - 1);
+      setIsAnimating(false);
+    }, 300);
   };
 
   const handleGetRecipes = async () => {
@@ -56,11 +69,15 @@ const Index = () => {
   };
 
   const handleStartOver = () => {
-    setStep(1);
-    setSelectedIngredients([]);
-    setPreferences({});
-    setRecipes([]);
-    setFollowUpQuestion('');
+    setIsAnimating(true);
+    setTimeout(() => {
+      setStep(1);
+      setSelectedIngredients([]);
+      setPreferences({});
+      setRecipes([]);
+      setFollowUpQuestion('');
+      setIsAnimating(false);
+    }, 300);
   };
 
   const generateHeroImage = async () => {
@@ -88,6 +105,16 @@ const Index = () => {
 
       <main className="px-4 pb-8">
         <div className="max-w-4xl mx-auto">
+          {/* Quick Stats */}
+          {step === 1 && selectedIngredients.length > 0 && (
+            <Card className="p-4 mb-6 bg-gradient-secondary border-none slide-in">
+              <div className="text-center arabic">
+                <p className="text-sm text-muted-foreground">
+                  تم اختيار <span className="font-bold text-primary">{selectedIngredients.length}</span> مكون
+                </p>
+              </div>
+            </Card>
+          )}
           {/* Progress Indicator */}
           <div className="flex justify-center mb-8">
             <div className="flex items-center gap-4">
@@ -113,85 +140,101 @@ const Index = () => {
           </div>
 
           {/* Step Content */}
-          {step === 1 && (
-            <div className="space-y-6">
-              <IngredientSelector
-                selectedIngredients={selectedIngredients}
-                onIngredientsChange={setSelectedIngredients}
-              />
-              <div className="text-center">
-                <Button
-                  onClick={handleNext}
-                  className="bg-gradient-primary hover:bg-gradient-accent text-white px-8 py-3 text-lg"
-                  disabled={selectedIngredients.length === 0}
-                >
-                  التالي <Utensils className="ml-2 h-5 w-5" />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-6">
-              <PreferencesForm
-                preferences={preferences}
-                onPreferencesChange={setPreferences}
-                onGetRecipes={handleGetRecipes}
-                loading={loading}
-              />
-              <div className="text-center">
-                <Button
-                  variant="outline"
-                  onClick={() => setStep(1)}
-                  className="mr-4"
-                >
-                  السابق
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-6">
-              {/* Header */}
-              <Card className="p-6 text-center arabic">
-                <h2 className="text-2xl font-bold text-primary mb-2">
-                  وصفاتك المقترحة! 🎉
-                </h2>
-                <p className="text-muted-foreground">
-                  وجدنا لك {recipes.length} وصفة رائعة باستخدام المكونات المتوفرة لديك
-                </p>
-              </Card>
-
-              {/* Loading State */}
-              {loading && (
-                <Card className="p-8 text-center">
-                  <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-                  <p className="text-lg text-muted-foreground">جاري البحث عن أفضل الوصفات لك...</p>
-                </Card>
-              )}
-
-              {/* Recipes */}
-              {recipes.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {recipes.map((recipe, index) => (
-                    <RecipeCard key={index} recipe={recipe} />
-                  ))}
+          <div className={`transition-all duration-300 ${isAnimating ? 'opacity-0 transform scale-95' : 'opacity-100 transform scale-100'}`}>
+            {step === 1 && (
+              <div className="space-y-6">
+                <IngredientSelector
+                  selectedIngredients={selectedIngredients}
+                  onIngredientsChange={setSelectedIngredients}
+                />
+                <div className="text-center">
+                  <Button
+                    onClick={handleNext}
+                    className="bg-gradient-primary hover:bg-gradient-accent text-white px-8 py-3 text-lg pulse-glow transition-all duration-300"
+                    disabled={selectedIngredients.length === 0}
+                  >
+                    التالي <ArrowLeft className="ml-2 h-5 w-5" />
+                  </Button>
                 </div>
-              )}
-
-              {/* Start Over Button */}
-              <div className="text-center">
-                <Button
-                  onClick={handleStartOver}
-                  variant="outline"
-                  className="bg-gradient-secondary hover:bg-gradient-accent"
-                >
-                  ابحث عن وصفات أخرى
-                </Button>
               </div>
-            </div>
-          )}
+            )}
+
+            {step === 2 && (
+              <div className="space-y-6">
+                <PreferencesForm
+                  preferences={preferences}
+                  onPreferencesChange={setPreferences}
+                  onGetRecipes={handleGetRecipes}
+                  loading={loading}
+                />
+                <div className="text-center">
+                  <Button
+                    variant="outline"
+                    onClick={handlePrevious}
+                    className="mr-4 hover:bg-gradient-secondary transition-all duration-300"
+                  >
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                    السابق
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {step === 3 && (
+              <div className="space-y-6">
+                {/* Header */}
+                <Card className="p-6 text-center arabic bg-gradient-secondary border-none slide-in">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <Sparkles className="h-6 w-6 text-golden-yellow" />
+                    <h2 className="text-2xl font-bold text-primary">
+                      وصفاتك المقترحة!
+                    </h2>
+                    <Sparkles className="h-6 w-6 text-golden-yellow" />
+                  </div>
+                  <p className="text-muted-foreground">
+                    وجدنا لك <span className="font-bold text-primary">{recipes.length}</span> وصفة رائعة باستخدام المكونات المتوفرة لديك
+                  </p>
+                </Card>
+
+                {/* Loading State */}
+                {loading && (
+                  <Card className="p-8 text-center">
+                    <div className="space-y-4">
+                      <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                      <div className="space-y-2">
+                        <div className="h-4 bg-muted rounded shimmer"></div>
+                        <div className="h-4 bg-muted rounded shimmer w-3/4 mx-auto"></div>
+                      </div>
+                      <p className="text-lg text-muted-foreground">جاري البحث عن أفضل الوصفات لك...</p>
+                    </div>
+                  </Card>
+                )}
+
+                {/* Recipes */}
+                {recipes.length > 0 && (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {recipes.map((recipe, index) => (
+                      <div key={index} className="slide-in" style={{ animationDelay: `${index * 0.1}s` }}>
+                        <RecipeCard recipe={recipe} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Start Over Button */}
+                <div className="text-center">
+                  <Button
+                    onClick={handleStartOver}
+                    variant="outline"
+                    className="bg-gradient-secondary hover:bg-gradient-accent transition-all duration-300 transform hover:scale-105"
+                  >
+                    <Utensils className="ml-2 h-4 w-4" />
+                    ابحث عن وصفات أخرى
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </main>
 

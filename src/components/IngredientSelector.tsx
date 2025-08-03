@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { X, Plus } from 'lucide-react';
+import { X, Plus, Search } from 'lucide-react';
 
 interface IngredientSelectorProps {
   onIngredientsChange: (ingredients: string[]) => void;
@@ -23,6 +23,7 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
   selectedIngredients
 }) => {
   const [customIngredient, setCustomIngredient] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
 
   const addIngredient = (ingredient: string) => {
     if (!selectedIngredients.includes(ingredient)) {
@@ -42,6 +43,10 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
       setCustomIngredient('');
     }
   };
+
+  const filteredIngredients = commonIngredients.filter(ingredient =>
+    ingredient.includes(searchTerm)
+  );
 
   return (
     <Card className="p-6 arabic">
@@ -71,8 +76,18 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
         </div>
       )}
 
-      {/* Custom Ingredient Input */}
-      <div className="mb-6">
+      {/* Search and Custom Ingredient Input */}
+      <div className="mb-6 space-y-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="ابحث عن مكون..."
+            className="pl-10"
+          />
+        </div>
+        
         <div className="flex gap-2">
           <Input
             value={customIngredient}
@@ -84,7 +99,7 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
           <Button
             onClick={addCustomIngredient}
             size="sm"
-            className="bg-gradient-primary hover:bg-gradient-accent"
+            className="bg-gradient-primary hover:bg-gradient-accent transition-all duration-300"
           >
             <Plus className="h-4 w-4" />
           </Button>
@@ -93,17 +108,19 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
 
       {/* Common Ingredients */}
       <div>
-        <h4 className="text-sm font-medium mb-3">مكونات شائعة:</h4>
+        <h4 className="text-sm font-medium mb-3">
+          مكونات شائعة ({filteredIngredients.length}):
+        </h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-          {commonIngredients.map((ingredient) => (
+          {filteredIngredients.map((ingredient) => (
             <Button
               key={ingredient}
               variant={selectedIngredients.includes(ingredient) ? "default" : "outline"}
               size="sm"
-              className={`text-sm ${
+              className={`text-sm transition-all duration-300 transform hover:scale-105 ${
                 selectedIngredients.includes(ingredient)
-                  ? 'bg-gradient-primary hover:bg-gradient-accent text-white'
-                  : 'hover:bg-gradient-secondary'
+                  ? 'bg-gradient-primary hover:bg-gradient-accent text-white shadow-lg'
+                  : 'hover:bg-gradient-secondary hover:shadow-md'
               }`}
               onClick={() => 
                 selectedIngredients.includes(ingredient)
@@ -115,6 +132,11 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
             </Button>
           ))}
         </div>
+        {filteredIngredients.length === 0 && searchTerm && (
+          <p className="text-center text-muted-foreground py-4">
+            لا توجد مكونات تطابق البحث
+          </p>
+        )}
       </div>
     </Card>
   );
