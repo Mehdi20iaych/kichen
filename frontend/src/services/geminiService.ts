@@ -41,7 +41,7 @@ export class GeminiService {
       const response = await result.response;
       const text = response.text();
       
-      return this.parseMoroccanRecipes(text);
+      return this.parseMoroccanRecipes(text, preferences.dietType || 'maintain_weight');
     } catch (error) {
       console.error('Error generating recipes:', error);
       throw new Error('Failed to generate recipe suggestions');
