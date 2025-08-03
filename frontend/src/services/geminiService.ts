@@ -276,8 +276,8 @@ User Input:
     };
   }
 
-  private getMoroccanFallbackRecipes(): Recipe[] {
-    return [
+  private getMoroccanFallbackRecipes(dietType: string = 'maintain_weight'): Recipe[] {
+    const recipes = [
       {
         name: "طاجين مغربي بسيط",
         nameArabic: "طاجين مغربي بسيط",
@@ -296,7 +296,9 @@ User Input:
         },
         difficulty: 'medium' as const,
         cookingTime: "45 دقيقة",
-        servings: 4
+        servings: 4,
+        calories: 650,
+        caloriesPercentage: 0
       },
       {
         name: "كسكس مغربي",
@@ -316,7 +318,9 @@ User Input:
         },
         difficulty: 'medium' as const,
         cookingTime: "60 دقيقة",
-        servings: 6
+        servings: 6,
+        calories: 580,
+        caloriesPercentage: 0
       },
       {
         name: "شوربة حريرة",
@@ -336,9 +340,17 @@ User Input:
         },
         difficulty: 'easy' as const,
         cookingTime: "30 دقيقة",
-        servings: 4
+        servings: 4,
+        calories: 320,
+        caloriesPercentage: 0
       }
     ];
+
+    // Calculate calorie percentages for all recipes
+    return recipes.map(recipe => ({
+      ...recipe,
+      caloriesPercentage: this.calculateCaloriePercentage(recipe.calories, dietType)
+    }));
   }
 
   // Keep the old method as backup
