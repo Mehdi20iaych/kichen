@@ -84,7 +84,7 @@ They will give you:
 - The type of cuisine they want
 - Their dietary goal: ${dietaryGoal}
 
-Your job is to suggest **2-3 different meals** that:
+Your job is to suggest **1 to 4 different meals** (depending on availability and variety possible with the ingredients) that:
 1. Use their available ingredients (suggest easy alternatives if something important is missing).
 2. Match the cooking time, difficulty, and number of people.
 3. Fits the chosen cuisine type and meal type (${mealType}).
@@ -96,6 +96,7 @@ Your job is to suggest **2-3 different meals** that:
 6. Provide clear cooking instructions.
 7. **IMPORTANT**: Use only Arabic numerals (1, 2, 3, 4...) and Arabic alphabet in your response. Do NOT use any other number formats.
 8. **CALORIES MUST BE A CLEAR NUMBER** - write only the number, like: 650 or 420
+9. **FLEXIBLE MEAL COUNT**: If ingredients are limited, suggest 1-2 meals. If ingredients are diverse, suggest 3-4 meals. Quality over quantity!
 
 If the ingredients are not enough, say: "Ma kaynach l-mawadd li kafiin. Tqdar tzid: [list of missing ingredients]".
 
