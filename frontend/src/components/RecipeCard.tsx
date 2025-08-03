@@ -69,6 +69,18 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
     });
   };
 
+  const getCalorieColor = (percentage: number) => {
+    if (percentage <= 20) return 'text-mint-green';
+    if (percentage <= 35) return 'text-golden-yellow';
+    return 'text-spice-orange';
+  };
+
+  const getCalorieBadgeColor = (percentage: number) => {
+    if (percentage <= 20) return 'bg-mint-green text-white';
+    if (percentage <= 35) return 'bg-golden-yellow text-deep-brown';
+    return 'bg-spice-orange text-white';
+  };
+
   return (
     <Card className="p-6 arabic hover:shadow-xl transition-all duration-500 transform hover:scale-[1.02] slide-in group">
       {/* Header */}
