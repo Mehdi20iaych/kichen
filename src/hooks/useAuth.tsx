@@ -21,7 +21,8 @@ export const useAuth = () => {
     setLoading(false);
   }, []);
 
-  const login = async (username: string) => {
+  const login = async (firstName: string, lastName: string) => {
+    const username = `${firstName} ${lastName}`;
     setLoading(true);
     try {
       // Check if user exists
@@ -40,7 +41,7 @@ export const useAuth = () => {
         userData = existingUser;
         toast({
           title: "أهلاً وسهلاً!",
-          description: `مرحباً بعودتك ${username}`,
+          description: `مرحباً بعودتك ${firstName}`,
         });
       } else {
         // Create new user
@@ -55,7 +56,7 @@ export const useAuth = () => {
         userData = newUser;
         toast({
           title: "حساب جديد!",
-          description: `تم إنشاء حسابك بنجاح ${username}`,
+          description: `تم إنشاء حسابك بنجاح ${firstName}`,
         });
       }
 

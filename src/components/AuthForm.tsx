@@ -7,25 +7,26 @@ import { User, LogIn } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
 interface AuthFormProps {
-  onLogin: (username: string) => void;
+  onLogin: (firstName: string, lastName: string) => void;
   loading: boolean;
 }
 
 export const AuthForm: React.FC<AuthFormProps> = ({ onLogin, loading }) => {
-  const [username, setUsername] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const { toast } = useToast();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!username.trim()) {
+    if (!firstName.trim() || !lastName.trim()) {
       toast({
         title: "تنبيه",
-        description: "يرجى إدخال اسم المستخدم",
+        description: "يرجى إدخال الاسم الأول والأخير",
         variant: "destructive"
       });
       return;
     }
-    onLogin(username.trim());
+    onLogin(firstName.trim(), lastName.trim());
   };
 
   return (
@@ -39,30 +40,47 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onLogin, loading }) => {
             </h1>
           </div>
           <p className="text-muted-foreground arabic">
-            أدخل اسم المستخدم الخاص بك للمتابعة
+            أدخل اسمك الكامل للمتابعة
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="username" className="arabic text-right block">
-              اسم المستخدم
-            </Label>
-            <Input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="أدخل اسم المستخدم"
-              className="text-right arabic"
-              disabled={loading}
-            />
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="firstName" className="arabic text-right block">
+                الاسم الأول
+              </Label>
+              <Input
+                id="firstName"
+                type="text"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                placeholder="أدخل اسمك الأول"
+                className="text-right arabic"
+                disabled={loading}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lastName" className="arabic text-right block">
+                اسم العائلة
+              </Label>
+              <Input
+                id="lastName"
+                type="text"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                placeholder="أدخل اسم العائلة"
+                className="text-right arabic"
+                disabled={loading}
+              />
+            </div>
           </div>
 
           <Button
             type="submit"
             className="w-full bg-gradient-primary hover:bg-gradient-accent text-white transition-all duration-300"
-            disabled={loading || !username.trim()}
+            disabled={loading || !firstName.trim() || !lastName.trim()}
           >
             {loading ? (
               <div className="flex items-center gap-2">

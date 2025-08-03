@@ -31,7 +31,7 @@ const Index = () => {
 
   // Show auth form if not logged in
   if (!user) {
-    return <AuthForm onLogin={login} loading={authLoading} />;
+    return <AuthForm onLogin={(firstName, lastName) => login(firstName, lastName)} loading={authLoading} />;
   }
 
   const handleNext = () => {

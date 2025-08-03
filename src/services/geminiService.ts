@@ -99,10 +99,11 @@ export class GeminiService {
 3. [المتابعة...]
 **وقت التحضير:** [الوقت الفعلي المطلوب]
 **عدد الأشخاص:** [العدد المحدد]
-**يوتيوب:** [رابط حقيقي لفيديو موجود أو "لا يوجد"]
-**انستغرام:** [اسم حساب أو هاشتاغ حقيقي أو "لا يوجد"]
+**يوتيوب:** [مصطلحات بحث مناسبة لليوتيوب عن هذه الوصفة بالعربية - مطلوب دائماً]
+**انستغرام:** [هاشتاغ أو حساب حقيقي أو "لا يوجد"]
 **فيسبوك:** [صفحة طبخ حقيقية أو "لا يوجد"]
 **تيك توك:** [حساب طبخ حقيقي أو "لا يوجد"]
+**مدونة:** [مصطلحات بحث مناسبة للمدونات عن هذه الوصفة - مطلوب دائماً]
 
 ---`;
 
@@ -166,7 +167,7 @@ export class GeminiService {
         servings = parseInt(servingsText) || 4;
       } else if (line.includes('**يوتيوب:**')) {
         const youtube = line.replace('**يوتيوب:**', '').trim();
-        if (youtube && youtube !== 'لا يوجد' && !youtube.includes('search terms')) {
+        if (youtube && youtube !== 'لا يوجد') {
           videoLinks.youtube = youtube;
         }
       } else if (line.includes('**انستغرام:**')) {
@@ -184,10 +185,23 @@ export class GeminiService {
         if (tiktok && tiktok !== 'لا يوجد' && !tiktok.includes('search terms')) {
           videoLinks.tiktok = tiktok;
         }
+      } else if (line.includes('**مدونة:**')) {
+        const blog = line.replace('**مدونة:**', '').trim();
+        if (blog && blog !== 'لا يوجد') {
+          videoLinks.blog = blog;
+        }
       }
     }
 
     if (!name) return null;
+
+    // Ensure we always have YouTube and blog links
+    if (!videoLinks.youtube) {
+      videoLinks.youtube = `طريقة عمل ${name} بالمكونات البسيطة`;
+    }
+    if (!videoLinks.blog) {
+      videoLinks.blog = `وصفة ${name} مدونة طبخ`;
+    }
 
     return {
       name: name,
@@ -217,11 +231,11 @@ export class GeminiService {
         instructions: ["قطع الخضروات", "أضف الملح والزيت", "اخلط جيداً"],
         instructionsArabic: ["قطع الخضروات", "أضف الملح والزيت", "اخلط جيداً"],
         videoLinks: {
-          youtube: undefined,
+          youtube: "طريقة عمل سلطة بسيطة",
           instagram: undefined,
           facebook: undefined,
           tiktok: undefined,
-          blog: undefined
+          blog: "وصفة سلطة بسيطة مدونة"
         },
         difficulty: 'easy' as const,
         cookingTime: "10 دقائق",
