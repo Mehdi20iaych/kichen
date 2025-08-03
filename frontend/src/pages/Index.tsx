@@ -8,16 +8,35 @@ import { UserProfile } from '@/components/UserProfile';
 import { MealHistoryModal } from '@/components/MealHistoryModal';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useMealHistory } from '@/hooks/useMealHistory';
 import { GeminiService, type Recipe } from '@/services/geminiService';
-import { Loader2, Sparkles, Utensils, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Loader2, Sparkles, Utensils, ArrowRight, ArrowLeft, Settings } from 'lucide-react';
 
 const Index = () => {
-  const [step, setStep] = useState(1);
-  const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
-  const [preferences, setPreferences] = useState({});
+  // Persist state using localStorage
+  const [step, setStep] = useState(() => {
+    const saved = localStorage.getItem('currentStep');
+    return saved ? parseInt(saved) : 1;
+  });
+  
+  const [selectedIngredients, setSelectedIngredients] = useState<string[]>(() => {
+    const saved = localStorage.getItem('selectedIngredients');
+    return saved ? JSON.parse(saved) : [];
+  });
+  
+  const [preferences, setPreferences] = useState(() => {
+    const saved = localStorage.getItem('preferences');
+    return saved ? JSON.parse(saved) : {};
+  });
+  
+  const [quickDietType, setQuickDietType] = useState(() => {
+    const saved = localStorage.getItem('quickDietType');
+    return saved || 'maintain_weight';
+  });
+  
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(false);
   const [followUpQuestion, setFollowUpQuestion] = useState('');
@@ -28,6 +47,32 @@ const Index = () => {
   const { mealHistory, addToHistory, getRecentMealNames } = useMealHistory(user?.id || null);
 
   const geminiService = new GeminiService();
+
+  // Save state to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('currentStep', step.toString());
+  }, [step]);
+
+  useEffect(() => {
+    localStorage.setItem('selectedIngredients', JSON.stringify(selectedIngredients));
+  }, [selectedIngredients]);
+
+  useEffect(() => {
+    localStorage.setItem('preferences', JSON.stringify(preferences));
+  }, [preferences]);
+
+  useEffect(() => {
+    localStorage.setItem('quickDietType', quickDietType);
+  }, [quickDietType]);
+
+  // Clear session data on logout
+  const handleLogout = () => {
+    localStorage.removeItem('currentStep');
+    localStorage.removeItem('selectedIngredients');
+    localStorage.removeItem('preferences');
+    localStorage.removeItem('quickDietType');
+    logout();
+  };
 
   // Show auth form if not logged in
   if (!user) {
