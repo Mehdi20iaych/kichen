@@ -32,20 +32,204 @@ export class GeminiService {
     preferences: any, 
     excludeRecipes: string[] = []
   ): Promise<Recipe[]> {
-    const prompt = this.buildPrompt(ingredients, preferences, excludeRecipes);
+    const prompt = this.buildMoroccanPrompt(ingredients, preferences, excludeRecipes);
     
     try {
       const result = await this.model.generateContent(prompt);
       const response = await result.response;
       const text = response.text();
       
-      return this.parseRecipes(text);
+      return this.parseMoroccanRecipes(text);
     } catch (error) {
       console.error('Error generating recipes:', error);
       throw new Error('Failed to generate recipe suggestions');
     }
   }
 
+  private buildMoroccanPrompt(ingredients: string[], preferences: any, excludeRecipes: string[] = []): string {
+    const ingredientsList = ingredients.join(', ');
+    
+    // Determine dietary goal - default to maintain weight
+    const goal = preferences.dietaryGoal || 'maintain weight';
+    
+    // Map preferences to the expected format
+    const time = preferences.time || '30';
+    const difficulty = this.mapDifficulty(preferences.difficulty || 'medium');
+    const people = preferences.servings || 4;
+    const cuisine = this.mapCuisine(preferences.cuisine || 'moroccan');
+    
+    let prompt = `You are a smart Moroccan cooking assistant. A user needs help choosing what to cook for dinner.
+
+They will give you:
+- The ingredients they have
+- The time they want to spend cooking
+- The difficulty they prefer
+- The number of people to serve
+- The type of cuisine they want
+
+Their dietary goal is set to: ${goal} (they want to lose weight, gain weight, or maintain weight).
+
+Your job is to suggest **ONE meal** that:
+1. Uses their available ingredients (suggest easy alternatives if something important is missing).
+2. Matches the cooking time, difficulty, and number of people.
+3. Fits the chosen cuisine type.
+4. Matches the dietary goal:
+   - If the goal is to lose weight → keep calories low.
+   - If gain weight → high-calorie but healthy.
+   - If maintain → balanced calorie count.
+5. Includes the estimated total **calories per person**.
+6. Provides clear cooking instructions.
+
+If the ingredients are not enough, say: "Ma kaynach l-mawadd li kafiin. Tqdar tzid: [list of missing ingredients]".
+
+Respond in Moroccan Arabic (Darija), with this format:
+- Smiya dyal l-makla:
+- L-mawadd li ghadi tkhdem bihom:
+- L-wa9t li ghadi takhod:
+- S3ouba:
+- Cuisine:
+- Calories (per person):
+- L-3dad dyal nass:
+- Kifach tdiro (instructions):
+
+User Input:
+- L-mawadd: ${ingredientsList}
+- L-wa9t: ${time} minutes
+- S3ouba: ${difficulty}
+- 3dad dyal nass: ${people}
+- No3 dyal l-matbakh: ${cuisine}`;
+
+    if (excludeRecipes.length > 0) {
+      prompt += `\n\nMa tqtarachch had l-mawaakil li daro mn 9bal: ${excludeRecipes.join(', ')}`;
+    }
+
+    return prompt;
+  }
+
+  private mapDifficulty(difficulty: string): string {
+    switch (difficulty) {
+      case 'easy': return 'sahla';
+      case 'medium': return 'mutawassita';
+      case 'hard': return 'sa3ba';
+      default: return 'mutawassita';
+    }
+  }
+
+  private mapCuisine(cuisine: string): string {
+    switch (cuisine) {
+      case 'arabic': return 'maghribi';
+      case 'moroccan': return 'maghribi';
+      case 'levantine': return 'shami';
+      case 'gulf': return 'khaliji';
+      case 'egyptian': return 'masri';
+      case 'international': return 'alamii';
+      default: return 'maghribi';
+    }
+  }
+
+  private parseMoroccanRecipes(text: string): Recipe[] {
+    const recipes: Recipe[] = [];
+    
+    try {
+      const recipe = this.parseMoroccanRecipeBlock(text);
+      if (recipe) {
+        recipes.push(recipe);
+      }
+    } catch (error) {
+      console.error('Error parsing Moroccan recipe:', error);
+    }
+
+    return recipes.length > 0 ? recipes : this.getMoroccanFallbackRecipes();
+  }
+
+  private parseMoroccanRecipeBlock(text: string): Recipe | null {
+    const lines = text.split('\n').map(line => line.trim()).filter(line => line);
+    
+    let name = '';
+    let ingredients: string[] = [];
+    let instructions: string[] = [];
+    let cookingTime = '30 دقيقة';
+    let servings = 4;
+    let calories = 0;
+    
+    for (const line of lines) {
+      if (line.includes('Smiya dyal l-makla:')) {
+        name = line.replace('- Smiya dyal l-makla:', '').replace('Smiya dyal l-makla:', '').trim();
+      } else if (line.includes('L-mawadd li ghadi tkhdem bihom:')) {
+        const ingredientsText = line.replace('- L-mawadd li ghadi tkhdem bihom:', '').replace('L-mawadd li ghadi tkhdem bihom:', '').trim();
+        if (ingredientsText) {
+          ingredients = ingredientsText.split('،').map(ing => ing.trim()).filter(ing => ing);
+        }
+      } else if (line.includes('L-wa9t li ghadi takhod:')) {
+        cookingTime = line.replace('- L-wa9t li ghadi takhod:', '').replace('L-wa9t li ghadi takhod:', '').trim();
+      } else if (line.includes('L-3dad dyal nass:')) {
+        const servingsText = line.replace('- L-3dad dyal nass:', '').replace('L-3dad dyal nass:', '').trim();
+        servings = parseInt(servingsText) || 4;
+      } else if (line.includes('Calories (per person):')) {
+        const caloriesText = line.replace('- Calories (per person):', '').replace('Calories (per person):', '').trim();
+        calories = parseInt(caloriesText) || 0;
+      } else if (line.includes('Kifach tdiro')) {
+        // Start collecting instructions from the next lines
+        const instructionStart = lines.indexOf(line);
+        for (let i = instructionStart + 1; i < lines.length; i++) {
+          const instructionLine = lines[i].trim();
+          if (instructionLine && !instructionLine.includes(':')) {
+            instructions.push(instructionLine.replace(/^\d+\./, '').trim());
+          }
+        }
+      }
+    }
+
+    if (!name) return null;
+
+    return {
+      name: name,
+      nameArabic: name,
+      description: `وصفة مغربية: ${name}`,
+      descriptionArabic: `وصفة مغربية: ${name}`,
+      ingredients: ingredients.length > 0 ? ingredients : ['مكونات متنوعة'],
+      ingredientsArabic: ingredients.length > 0 ? ingredients : ['مكونات متنوعة'],
+      instructions: instructions.length > 0 ? instructions : ['اتبع الطريقة التقليدية المغربية'],
+      instructionsArabic: instructions.length > 0 ? instructions : ['اتبع الطريقة التقليدية المغربية'],
+      videoLinks: {
+        youtube: `طريقة تحضير ${name} مغربي`,
+        instagram: undefined,
+        facebook: undefined,
+        tiktok: undefined,
+        blog: `وصفة ${name} مغربية`
+      },
+      difficulty: 'medium' as const,
+      cookingTime,
+      servings
+    };
+  }
+
+  private getMoroccanFallbackRecipes(): Recipe[] {
+    return [
+      {
+        name: "طاجين مغربي بسيط",
+        nameArabic: "طاجين مغربي بسيط",
+        description: "طاجين مغربي تقليدي بالمكونات المتوفرة",
+        descriptionArabic: "طاجين مغربي تقليدي بالمكونات المتوفرة",
+        ingredients: ["لحم أو دجاج", "خضروات", "بهارات مغربية", "زيت زيتون"],
+        ingredientsArabic: ["لحم أو دجاج", "خضروات", "بهارات مغربية", "زيت زيتون"],
+        instructions: ["حضر المكونات", "اطبخ في الطاجين", "أضف البهارات", "اتركه ينضج"],
+        instructionsArabic: ["حضر المكونات", "اطبخ في الطاجين", "أضف البهارات", "اتركه ينضج"],
+        videoLinks: {
+          youtube: "طريقة تحضير طاجين مغربي",
+          instagram: undefined,
+          facebook: undefined,
+          tiktok: undefined,
+          blog: "وصفة طاجين مغربي تقليدي"
+        },
+        difficulty: 'medium' as const,
+        cookingTime: "45 دقيقة",
+        servings: 4
+      }
+    ];
+  }
+
+  // Keep the old method as backup
   private buildPrompt(ingredients: string[], preferences: any, excludeRecipes: string[] = []): string {
     const ingredientsList = ingredients.join(', ');
     
