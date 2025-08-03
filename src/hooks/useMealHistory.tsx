@@ -25,6 +25,7 @@ export const useMealHistory = (userId: string | null) => {
   const fetchMealHistory = async () => {
     if (!userId) return;
 
+    console.log('Fetching meal history for user:', userId);
     setLoading(true);
     try {
       const { data, error } = await supabase
@@ -32,6 +33,8 @@ export const useMealHistory = (userId: string | null) => {
         .select('*')
         .eq('user_id', userId)
         .order('created_at', { ascending: false });
+
+      console.log('Meal history response:', { data, error });
 
       if (error) throw error;
       setMealHistory(data || []);
@@ -45,15 +48,20 @@ export const useMealHistory = (userId: string | null) => {
   const addToHistory = async (recipe: Recipe, ingredients: string[], preferences: any) => {
     if (!userId) return;
 
+    console.log('Adding to meal history:', { userId, recipeName: recipe.name, ingredients, preferences });
+    
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('meal_history')
         .insert({
           user_id: userId,
           recipe_name: recipe.name,
           ingredients,
           preferences
-        });
+        })
+        .select();
+
+      console.log('Insert meal history response:', { data, error });
 
       if (error) throw error;
       

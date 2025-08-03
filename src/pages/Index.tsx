@@ -5,6 +5,7 @@ import { PreferencesForm } from '@/components/PreferencesForm';
 import { RecipeCard } from '@/components/RecipeCard';
 import { AuthForm } from '@/components/AuthForm';
 import { UserProfile } from '@/components/UserProfile';
+import { MealHistoryModal } from '@/components/MealHistoryModal';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
@@ -21,6 +22,7 @@ const Index = () => {
   const [loading, setLoading] = useState(false);
   const [followUpQuestion, setFollowUpQuestion] = useState('');
   const [isAnimating, setIsAnimating] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const { toast } = useToast();
   const { user, login, logout, loading: authLoading } = useAuth();
   const { mealHistory, addToHistory, getRecentMealNames } = useMealHistory(user?.id || null);
@@ -119,12 +121,7 @@ const Index = () => {
               username={user.username}
               mealCount={mealHistory.length}
               onLogout={logout}
-              onViewHistory={() => {
-                toast({
-                  title: "قريباً",
-                  description: "ميزة عرض التاريخ ستكون متاحة قريباً",
-                });
-              }}
+              onViewHistory={() => setShowHistory(true)}
             />
           </div>
           
@@ -283,10 +280,18 @@ const Index = () => {
       <footer className="py-6 px-4 mt-12 bg-gradient-secondary">
         <div className="max-w-4xl mx-auto text-center arabic">
           <p className="text-muted-foreground">
-            مدعوم بالذكاء الاصطناعي من Google Gemini 🤖✨
-          </p>
-        </div>
-      </footer>
+          مدعوم بالذكاء الاصطناعي من Google Gemini 🤖✨
+        </p>
+      </div>
+    </footer>
+
+    {/* Meal History Modal */}
+    {showHistory && (
+      <MealHistoryModal
+        mealHistory={mealHistory}
+        onClose={() => setShowHistory(false)}
+      />
+    )}
     </div>
   );
 };

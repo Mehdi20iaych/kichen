@@ -49,16 +49,18 @@ export class GeminiService {
   private buildPrompt(ingredients: string[], preferences: any, excludeRecipes: string[] = []): string {
     const ingredientsList = ingredients.join(', ');
     
-    let prompt = `أريد منك أن تقترح عليّ 4-5 وصفات طعام باللغة العربية باستخدام هذه المكونات: ${ingredientsList}.
+    let prompt = `أريد منك أن تقترح عليّ 3-4 وصفات طعام دقيقة ومفصلة باللغة العربية باستخدام هذه المكونات المتوفرة: ${ingredientsList}.
 
-المتطلبات:
-- استخدم فقط المكونات المتوفرة أو المكونات الأساسية الشائعة
-- اكتب الوصفات باللغة العربية
-- قدم خطوات واضحة ومفصلة
-- اقترح روابط فيديو تعليمية (يوتيوب، انستغرام، فيسبوك، تيك توك)`;
+المتطلبات المهمة:
+- استخدم فقط المكونات المتوفرة لدي أو المكونات الأساسية جداً (ملح، فلفل، زيت)
+- اكتب الوصفات باللغة العربية بتفصيل دقيق
+- اعط خطوات واضحة ومرقمة للطبخ
+- احسب الكميات بدقة حسب عدد الأشخاص
+- لا تقترح روابط فيديو إلا إذا كنت متأكد من وجود فيديوهات فعلية لهذه الوصفة المحددة
+- إذا لم تجد فيديو حقيقي، اكتب "لا يوجد" بدلاً من رابط وهمي`;
 
     if (excludeRecipes.length > 0) {
-      prompt += `\n- تجنب اقتراح هذه الوصفات التي تم تحضيرها مؤخراً: ${excludeRecipes.join(', ')}`;
+      prompt += `\n- تجنب تماماً اقتراح هذه الوصفات التي تم تحضيرها مؤخراً: ${excludeRecipes.join(', ')}`;
     }
 
     prompt += `\n\nتفضيلات المستخدم:`;
@@ -84,14 +86,20 @@ export class GeminiService {
 
     prompt += `
 
-يرجى تنسيق الإجابة كما يلي لكل وصفة:
+يرجى تنسيق الإجابة بدقة كما يلي لكل وصفة:
 
-**اسم الوصفة:** [اسم الوصفة]
-**المكونات:** [قائمة المكونات]
-**طريقة التحضير:** [خطوات التحضير بالتفصيل]
-**وقت التحضير:** [الوقت المطلوب]
-**عدد الأشخاص:** [عدد الأشخاص]
-**روابط الفيديو:** [روابط يوتيوب أو منصات أخرى ذات صلة]
+**اسم الوصفة:** [اسم الوصفة الدقيق]
+**المكونات:** [قائمة مفصلة بالكميات الدقيقة - مثال: 2 كوب أرز، 3 حبات طماطم متوسطة]
+**طريقة التحضير:** 
+1. [الخطوة الأولى بالتفصيل]
+2. [الخطوة الثانية بالتفصيل]
+3. [المتابعة...]
+**وقت التحضير:** [الوقت الفعلي المطلوب]
+**عدد الأشخاص:** [العدد المحدد]
+**يوتيوب:** [رابط حقيقي لفيديو موجود أو "لا يوجد"]
+**انستغرام:** [اسم حساب أو هاشتاغ حقيقي أو "لا يوجد"]
+**فيسبوك:** [صفحة طبخ حقيقية أو "لا يوجد"]
+**تيك توك:** [حساب طبخ حقيقي أو "لا يوجد"]
 
 ---`;
 
@@ -124,21 +132,55 @@ export class GeminiService {
     let instructions: string[] = [];
     let cookingTime = '30 دقيقة';
     let servings = 4;
+    let videoLinks = {
+      youtube: undefined,
+      instagram: undefined,
+      facebook: undefined,
+      tiktok: undefined,
+      blog: undefined
+    };
+    
+    let currentInstructions = false;
     
     for (const line of lines) {
       if (line.includes('**اسم الوصفة:**')) {
         name = line.replace('**اسم الوصفة:**', '').trim();
       } else if (line.includes('**المكونات:**')) {
         const ingredientsText = line.replace('**المكونات:**', '').trim();
-        ingredients = ingredientsText.split('،').map(ing => ing.trim()).filter(ing => ing);
+        if (ingredientsText) {
+          ingredients = ingredientsText.split('،').map(ing => ing.trim()).filter(ing => ing);
+        }
       } else if (line.includes('**طريقة التحضير:**')) {
-        const instructionsText = line.replace('**طريقة التحضير:**', '').trim();
-        instructions = instructionsText.split('.').map(inst => inst.trim()).filter(inst => inst);
+        currentInstructions = true;
+      } else if (currentInstructions && line.match(/^\d+\./)) {
+        // This is a numbered instruction
+        instructions.push(line.replace(/^\d+\./, '').trim());
       } else if (line.includes('**وقت التحضير:**')) {
         cookingTime = line.replace('**وقت التحضير:**', '').trim();
+        currentInstructions = false;
       } else if (line.includes('**عدد الأشخاص:**')) {
         const servingsText = line.replace('**عدد الأشخاص:**', '').trim();
         servings = parseInt(servingsText) || 4;
+      } else if (line.includes('**يوتيوب:**')) {
+        const youtube = line.replace('**يوتيوب:**', '').trim();
+        if (youtube && youtube !== 'لا يوجد' && !youtube.includes('search terms')) {
+          videoLinks.youtube = youtube;
+        }
+      } else if (line.includes('**انستغرام:**')) {
+        const instagram = line.replace('**انستغرام:**', '').trim();
+        if (instagram && instagram !== 'لا يوجد' && !instagram.includes('search terms')) {
+          videoLinks.instagram = instagram;
+        }
+      } else if (line.includes('**فيسبوك:**')) {
+        const facebook = line.replace('**فيسبوك:**', '').trim();
+        if (facebook && facebook !== 'لا يوجد' && !facebook.includes('search terms')) {
+          videoLinks.facebook = facebook;
+        }
+      } else if (line.includes('**تيك توك:**')) {
+        const tiktok = line.replace('**تيك توك:**', '').trim();
+        if (tiktok && tiktok !== 'لا يوجد' && !tiktok.includes('search terms')) {
+          videoLinks.tiktok = tiktok;
+        }
       }
     }
 
@@ -147,19 +189,13 @@ export class GeminiService {
     return {
       name: name,
       nameArabic: name,
-      description: `وصفة لذيذة ${name}`,
-      descriptionArabic: `وصفة لذيذة ${name}`,
-      ingredients: ingredients,
-      ingredientsArabic: ingredients,
-      instructions: instructions,
-      instructionsArabic: instructions,
-      videoLinks: {
-        youtube: `طريقة عمل ${name}`,
-        instagram: `${name} recipe`,
-        facebook: `وصفة ${name}`,
-        tiktok: `${name} طبخ`,
-        blog: `${name} وصفة`
-      },
+      description: `وصفة ${name} بالمكونات المتوفرة لديك`,
+      descriptionArabic: `وصفة ${name} بالمكونات المتوفرة لديك`,
+      ingredients: ingredients.length > 0 ? ingredients : ['مكونات متنوعة'],
+      ingredientsArabic: ingredients.length > 0 ? ingredients : ['مكونات متنوعة'],
+      instructions: instructions.length > 0 ? instructions : ['اتبع الخطوات التقليدية للطبخ'],
+      instructionsArabic: instructions.length > 0 ? instructions : ['اتبع الخطوات التقليدية للطبخ'],
+      videoLinks,
       difficulty: 'medium' as const,
       cookingTime,
       servings
