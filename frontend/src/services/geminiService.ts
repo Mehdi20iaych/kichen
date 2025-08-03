@@ -547,7 +547,9 @@ User Input:
         },
         difficulty: 'easy' as const,
         cookingTime: "10 دقائق",
-        servings: 2
+        servings: 2,
+        calories: 180,
+        caloriesPercentage: 9
       }
     ];
   }
