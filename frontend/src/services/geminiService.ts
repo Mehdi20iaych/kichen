@@ -178,11 +178,11 @@ User Input:
     const recipes: Recipe[] = [];
     
     try {
-      // Split by meal separators
+      // Split by meal separators - now handles 1-4 meals
       const mealBlocks = text.split(/=== Meal \d+ ===/);
       
       // Skip the first empty block and process each meal
-      for (let i = 1; i < mealBlocks.length; i++) {
+      for (let i = 1; i < mealBlocks.length && i <= 5; i++) { // Max 4 meals
         const mealBlock = mealBlocks[i].trim();
         if (mealBlock) {
           const recipe = this.parseMoroccanRecipeBlock(mealBlock, dietType);
@@ -203,7 +203,13 @@ User Input:
       console.error('Error parsing Moroccan recipes:', error);
     }
 
-    return recipes.length > 0 ? recipes : this.getMoroccanFallbackRecipes(dietType);
+    // Return found recipes, or fallback if none found (but limit fallback to 2 recipes max)
+    if (recipes.length > 0) {
+      return recipes;
+    } else {
+      const fallbackRecipes = this.getMoroccanFallbackRecipes(dietType);
+      return fallbackRecipes.slice(0, 2); // Limit fallback to 2 recipes
+    }
   }
 
   private parseMoroccanRecipeBlock(text: string, dietType: string = 'maintain_weight'): Recipe | null {
