@@ -323,7 +323,12 @@ const Index = () => {
 
                 {/* Recipes */}
                 {recipes.length > 0 && (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className={`grid gap-6 ${
+                    recipes.length === 1 ? 'grid-cols-1 max-w-2xl mx-auto' :
+                    recipes.length === 2 ? 'grid-cols-1 lg:grid-cols-2' :
+                    recipes.length === 3 ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' :
+                    'grid-cols-1 md:grid-cols-2 lg:grid-cols-2'
+                  }`}>
                     {recipes.map((recipe, index) => (
                       <div key={index} className="slide-in" style={{ animationDelay: `${index * 0.1}s` }}>
                         <RecipeCard recipe={recipe} />
