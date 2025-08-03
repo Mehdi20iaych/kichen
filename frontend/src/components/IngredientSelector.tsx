@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { X, Plus, Search } from 'lucide-react';
 
 interface IngredientSelectorProps {
@@ -10,13 +11,40 @@ interface IngredientSelectorProps {
   selectedIngredients: string[];
 }
 
-const commonIngredients = [
-  'أرز', 'دجاج', 'لحم', 'سمك', 'بيض', 'حليب', 'جبن', 'خبز',
-  'طماطم', 'بصل', 'ثوم', 'جزر', 'بطاطس', 'خيار', 'فلفل',
-  'زيت زيتون', 'ملح', 'فلفل أسود', 'كمون', 'قرفة', 'هيل',
-  'رز بسمتي', 'معكرونة', 'عدس', 'حمص', 'فول', 'زبدة',
-  'سكر', 'دقيق', 'خل', 'ليمون', 'بقدونس', 'نعناع'
-];
+const ingredientCategories = {
+  proteins: {
+    name: 'لحوم وبروتين',
+    items: ['دجاج', 'لحم بقري', 'لحم غنم', 'سمك', 'جمبري', 'بيض', 'تونة', 'سردين', 'كبدة', 'لحم مفروم']
+  },
+  vegetables: {
+    name: 'خضروات',
+    items: ['طماطم', 'بصل', 'ثوم', 'جزر', 'بطاطس', 'كوسة', 'باذنجان', 'فلفل أحمر', 'فلفل أخضر', 'خيار', 'خس', 'سبانخ', 'ملفوف', 'قرنبيط', 'بروكولي', 'فجل']
+  },
+  grains: {
+    name: 'حبوب ونشويات',
+    items: ['أرز', 'أرز بسمتي', 'كسكس', 'برغل', 'شعير', 'معكرونة', 'دقيق', 'سميد', 'خبز', 'رقاق', 'بطاطا حلوة']
+  },
+  legumes: {
+    name: 'بقوليات',
+    items: ['حمص', 'عدس أحمر', 'عدس أخضر', 'فول', 'لوبيا', 'فاصوليا بيضاء', 'فاصوليا حمراء', 'حمص حب']
+  },
+  dairy: {
+    name: 'ألبان وأجبان',
+    items: ['حليب', 'جبن', 'جبن مغربي', 'زبدة', 'كريمة طبخ', 'جبن أبيض', 'لبن رائب', 'جبن شيدر']
+  },
+  spices: {
+    name: 'بهارات وتوابل',
+    items: ['ملح', 'فلفل أسود', 'كمون', 'قرفة', 'هيل', 'زنجبيل', 'كركم', 'بابريكا', 'رأس الحانوت', 'الشريحة', 'فلفل حار', 'سمسم', 'كزبرة ناشفة']
+  },
+  herbs: {
+    name: 'أعشاب طازجة',
+    items: ['بقدونس', 'كزبرة', 'نعناع', 'ريحان', 'زعتر', 'شبت', 'روزماري', 'معدنوس']
+  },
+  pantry: {
+    name: 'أساسيات المطبخ',
+    items: ['زيت زيتون', 'زيت عباد الشمس', 'خل', 'ليمون', 'عسل', 'سكر', 'ملح خشن', 'معجون طماطم', 'زيتون', 'مخللات', 'طحينة']
+  }
+};
 
 export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
   onIngredientsChange,
@@ -24,6 +52,7 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
 }) => {
   const [customIngredient, setCustomIngredient] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeCategory, setActiveCategory] = useState('proteins');
 
   const addIngredient = (ingredient: string) => {
     if (!selectedIngredients.includes(ingredient)) {
@@ -44,9 +73,11 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
     }
   };
 
-  const filteredIngredients = commonIngredients.filter(ingredient =>
-    ingredient.includes(searchTerm)
-  );
+  // Get all ingredients for search
+  const allIngredients = Object.values(ingredientCategories).flatMap(category => category.items);
+  const filteredIngredients = searchTerm 
+    ? allIngredients.filter(ingredient => ingredient.includes(searchTerm))
+    : [];
 
   return (
     <Card className="p-6 arabic">
@@ -106,38 +137,84 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
         </div>
       </div>
 
-      {/* Common Ingredients */}
-      <div>
-        <h4 className="text-sm font-medium mb-3">
-          مكونات شائعة ({filteredIngredients.length}):
-        </h4>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-          {filteredIngredients.map((ingredient) => (
-            <Button
-              key={ingredient}
-              variant={selectedIngredients.includes(ingredient) ? "default" : "outline"}
-              size="sm"
-              className={`text-sm transition-all duration-300 transform hover:scale-105 ${
-                selectedIngredients.includes(ingredient)
-                  ? 'bg-gradient-primary hover:bg-gradient-accent text-white shadow-lg'
-                  : 'hover:bg-gradient-secondary hover:shadow-md'
-              }`}
-              onClick={() => 
-                selectedIngredients.includes(ingredient)
-                  ? removeIngredient(ingredient)
-                  : addIngredient(ingredient)
-              }
-            >
-              {ingredient}
-            </Button>
-          ))}
+      {/* Search Results */}
+      {searchTerm && (
+        <div className="mb-6">
+          <h4 className="text-sm font-medium mb-3">
+            نتائج البحث ({filteredIngredients.length}):
+          </h4>
+          {filteredIngredients.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              {filteredIngredients.map((ingredient) => (
+                <Button
+                  key={ingredient}
+                  variant={selectedIngredients.includes(ingredient) ? "default" : "outline"}
+                  size="sm"
+                  className={`text-sm transition-all duration-300 transform hover:scale-105 ${
+                    selectedIngredients.includes(ingredient)
+                      ? 'bg-gradient-primary hover:bg-gradient-accent text-white shadow-lg'
+                      : 'hover:bg-gradient-secondary hover:shadow-md'
+                  }`}
+                  onClick={() => 
+                    selectedIngredients.includes(ingredient)
+                      ? removeIngredient(ingredient)
+                      : addIngredient(ingredient)
+                  }
+                >
+                  {ingredient}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-center text-muted-foreground py-4">
+              لا توجد مكونات تطابق البحث
+            </p>
+          )}
         </div>
-        {filteredIngredients.length === 0 && searchTerm && (
-          <p className="text-center text-muted-foreground py-4">
-            لا توجد مكونات تطابق البحث
-          </p>
-        )}
-      </div>
+      )}
+
+      {/* Category Tabs */}
+      {!searchTerm && (
+        <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-4">
+            {Object.entries(ingredientCategories).map(([key, category]) => (
+              <TabsTrigger
+                key={key}
+                value={key}
+                className="text-xs px-2 py-1 arabic"
+              >
+                {category.name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          {Object.entries(ingredientCategories).map(([key, category]) => (
+            <TabsContent key={key} value={key} className="mt-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                {category.items.map((ingredient) => (
+                  <Button
+                    key={ingredient}
+                    variant={selectedIngredients.includes(ingredient) ? "default" : "outline"}
+                    size="sm"
+                    className={`text-sm transition-all duration-300 transform hover:scale-105 ${
+                      selectedIngredients.includes(ingredient)
+                        ? 'bg-gradient-primary hover:bg-gradient-accent text-white shadow-lg'
+                        : 'hover:bg-gradient-secondary hover:shadow-md'
+                    }`}
+                    onClick={() => 
+                      selectedIngredients.includes(ingredient)
+                        ? removeIngredient(ingredient)
+                        : addIngredient(ingredient)
+                    }
+                  >
+                    {ingredient}
+                  </Button>
+                ))}
+              </div>
+            </TabsContent>
+          ))}
+        </Tabs>
+      )}
     </Card>
   );
 };
