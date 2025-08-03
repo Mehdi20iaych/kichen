@@ -170,14 +170,32 @@ const Index = () => {
       {/* Header */}
       <header className="py-8 px-4">
         <div className="max-w-4xl mx-auto">
-          {/* User Profile */}
-          <div className="mb-6">
+          {/* User Profile and Quick Diet Selector */}
+          <div className="mb-6 flex items-center justify-between">
             <UserProfile
               username={user.username}
               mealCount={mealHistory.length}
-              onLogout={logout}
+              onLogout={handleLogout}
               onViewHistory={() => setShowHistory(true)}
             />
+            
+            {/* Quick Diet Type Selector */}
+            <Card className="p-3 bg-gradient-secondary border-none">
+              <div className="flex items-center gap-3">
+                <Settings className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium arabic">نوع النظام:</span>
+                <Select value={quickDietType} onValueChange={setQuickDietType}>
+                  <SelectTrigger className="w-40 h-8 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="lose_weight">إنقاص الوزن</SelectItem>
+                    <SelectItem value="gain_weight">زيادة الوزن</SelectItem>
+                    <SelectItem value="maintain_weight">الحفاظ على الوزن</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </Card>
           </div>
           
           {/* Title */}
