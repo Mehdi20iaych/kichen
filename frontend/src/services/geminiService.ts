@@ -523,7 +523,9 @@ User Input:
       videoLinks,
       difficulty: 'medium' as const,
       cookingTime,
-      servings
+      servings,
+      calories: 500, // Default calories
+      caloriesPercentage: 25 // Default percentage
     };
   }
 
