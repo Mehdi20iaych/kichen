@@ -171,7 +171,7 @@ const Index = () => {
       <header className="py-8 px-4">
         <div className="max-w-4xl mx-auto">
           {/* User Profile and Quick Diet Selector */}
-          <div className="mb-6 flex items-center justify-between">
+          <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <UserProfile
               username={user.username}
               mealCount={mealHistory.length}
