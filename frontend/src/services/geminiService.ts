@@ -265,6 +265,46 @@ User Input:
         difficulty: 'medium' as const,
         cookingTime: "45 دقيقة",
         servings: 4
+      },
+      {
+        name: "كسكس مغربي",
+        nameArabic: "كسكس مغربي",
+        description: "كسكس مغربي بالخضروات واللحم",
+        descriptionArabic: "كسكس مغربي بالخضروات واللحم",
+        ingredients: ["كسكس", "خضروات مشكلة", "لحم", "حمص", "بهارات"],
+        ingredientsArabic: ["كسكس", "خضروات مشكلة", "لحم", "حمص", "بهارات"],
+        instructions: ["حضر الكسكس", "اسلقي الخضروات واللحم", "اخلطي المكونات", "قدمي ساخناً"],
+        instructionsArabic: ["حضر الكسكس", "اسلقي الخضروات واللحم", "اخلطي المكونات", "قدمي ساخناً"],
+        videoLinks: {
+          youtube: "طريقة تحضير كسكس مغربي",
+          instagram: undefined,
+          facebook: undefined,
+          tiktok: undefined,
+          blog: "وصفة كسكس مغربي أصلي"
+        },
+        difficulty: 'medium' as const,
+        cookingTime: "60 دقيقة",
+        servings: 6
+      },
+      {
+        name: "شوربة حريرة",
+        nameArabic: "شوربة حريرة",
+        description: "حريرة مغربية تقليدية",
+        descriptionArabic: "حريرة مغربية تقليدية",
+        ingredients: ["عدس", "حمص", "طماطم", "دقيق", "بقدونس", "كزبرة"],
+        ingredientsArabic: ["عدس", "حمص", "طماطم", "دقيق", "بقدونس", "كزبرة"],
+        instructions: ["انقعي العدس والحمص", "اطبخي المكونات", "أضيفي الدقيق", "زيني بالأعشاب"],
+        instructionsArabic: ["انقعي العدس والحمص", "اطبخي المكونات", "أضيفي الدقيق", "زيني بالأعشاب"],
+        videoLinks: {
+          youtube: "طريقة عمل حريرة مغربية",
+          instagram: undefined,
+          facebook: undefined,
+          tiktok: undefined,
+          blog: "وصفة حريرة مغربية أصيلة"
+        },
+        difficulty: 'easy' as const,
+        cookingTime: "30 دقيقة",
+        servings: 4
       }
     ];
   }
