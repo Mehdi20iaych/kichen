@@ -37,21 +37,6 @@ export const PreferencesForm: React.FC<PreferencesFormProps> = ({
       </h3>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        {/* Diet Type */}
-        <div>
-          <label className="block text-sm font-medium mb-2">نوع النظام الغذائي</label>
-          <Select onValueChange={(value) => updatePreference('dietType', value)}>
-            <SelectTrigger>
-              <SelectValue placeholder="اختر نوع النظام الغذائي" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="lose_weight">إنقاص الوزن</SelectItem>
-              <SelectItem value="gain_weight">زيادة الوزن</SelectItem>
-              <SelectItem value="maintain_weight">الحفاظ على الوزن</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
         {/* Meal Type */}
         <div>
           <label className="block text-sm font-medium mb-2">نوع الوجبة</label>
