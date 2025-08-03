@@ -109,9 +109,15 @@ const Index = () => {
       // Get recent meals to avoid repetition
       const recentMeals = getRecentMealNames();
       
+      // Merge quick diet type with preferences
+      const mergedPreferences = {
+        ...preferences,
+        dietType: quickDietType
+      };
+      
       const recipesData = await geminiService.getRecipeSuggestions(
         selectedIngredients, 
-        preferences, 
+        mergedPreferences, 
         recentMeals
       );
       setRecipes(recipesData);
@@ -119,7 +125,7 @@ const Index = () => {
       
       // Add the first recipe to history automatically
       if (recipesData.length > 0) {
-        await addToHistory(recipesData[0], selectedIngredients, preferences);
+        await addToHistory(recipesData[0], selectedIngredients, mergedPreferences);
       }
       
       toast({
@@ -146,6 +152,10 @@ const Index = () => {
       setPreferences({});
       setRecipes([]);
       setFollowUpQuestion('');
+      // Clear localStorage
+      localStorage.removeItem('currentStep');
+      localStorage.removeItem('selectedIngredients');
+      localStorage.removeItem('preferences');
       setIsAnimating(false);
     }, 300);
   };
