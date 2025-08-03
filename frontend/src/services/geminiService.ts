@@ -173,7 +173,7 @@ User Input:
     return Math.round((calories / dailyCalories) * 100);
   }
 
-  private parseMoroccanRecipes(text: string): Recipe[] {
+  private parseMoroccanRecipes(text: string, dietType: string = 'maintain_weight'): Recipe[] {
     const recipes: Recipe[] = [];
     
     try {
@@ -184,7 +184,7 @@ User Input:
       for (let i = 1; i < mealBlocks.length; i++) {
         const mealBlock = mealBlocks[i].trim();
         if (mealBlock) {
-          const recipe = this.parseMoroccanRecipeBlock(mealBlock);
+          const recipe = this.parseMoroccanRecipeBlock(mealBlock, dietType);
           if (recipe) {
             recipes.push(recipe);
           }
@@ -193,7 +193,7 @@ User Input:
       
       // If no meals found in the expected format, try parsing as single block
       if (recipes.length === 0) {
-        const recipe = this.parseMoroccanRecipeBlock(text);
+        const recipe = this.parseMoroccanRecipeBlock(text, dietType);
         if (recipe) {
           recipes.push(recipe);
         }
@@ -202,7 +202,7 @@ User Input:
       console.error('Error parsing Moroccan recipes:', error);
     }
 
-    return recipes.length > 0 ? recipes : this.getMoroccanFallbackRecipes();
+    return recipes.length > 0 ? recipes : this.getMoroccanFallbackRecipes(dietType);
   }
 
   private parseMoroccanRecipeBlock(text: string): Recipe | null {
