@@ -10,7 +10,6 @@ interface PreferencesFormProps {
     difficulty?: string;
     time?: string;
     servings?: number;
-    dietType?: string;
   };
   onPreferencesChange: (preferences: any) => void;
   onGetRecipes: () => void;
