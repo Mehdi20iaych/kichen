@@ -1,0 +1,196 @@
+import React, { useState } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Clock, Users, ChefHat, Youtube, Instagram, Facebook, Zap, Globe } from 'lucide-react';
+import type { Recipe } from '@/services/geminiService';
+
+interface RecipeCardProps {
+  recipe: Recipe;
+}
+
+export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
+  const [showArabic, setShowArabic] = useState(true);
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy': return 'bg-mint-green text-white';
+      case 'medium': return 'bg-golden-yellow text-deep-brown';
+      case 'hard': return 'bg-spice-orange text-white';
+      default: return 'bg-secondary';
+    }
+  };
+
+  const getDifficultyText = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy': return 'سهل';
+      case 'medium': return 'متوسط';
+      case 'hard': return 'صعب';
+      default: return difficulty;
+    }
+  };
+
+  const openVideoLink = (platform: string, searchTerm?: string) => {
+    if (!searchTerm) return;
+    
+    let url = '';
+    switch (platform) {
+      case 'youtube':
+        url = `https://www.youtube.com/results?search_query=${encodeURIComponent(searchTerm)}`;
+        break;
+      case 'instagram':
+        url = `https://www.instagram.com/explore/tags/${encodeURIComponent(searchTerm.replace(/\s+/g, ''))}/`;
+        break;
+      case 'facebook':
+        url = `https://www.facebook.com/search/top?q=${encodeURIComponent(searchTerm)}`;
+        break;
+      case 'tiktok':
+        url = `https://www.tiktok.com/search?q=${encodeURIComponent(searchTerm)}`;
+        break;
+      case 'blog':
+        url = `https://www.google.com/search?q=${encodeURIComponent(searchTerm + ' recipe blog')}`;
+        break;
+    }
+    
+    if (url) {
+      window.open(url, '_blank');
+    }
+  };
+
+  return (
+    <Card className="p-6 arabic hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+      {/* Header */}
+      <div className="flex justify-between items-start mb-4">
+        <div className="flex-1">
+          <h3 className="text-2xl font-bold text-primary mb-2">
+            {showArabic ? recipe.nameArabic : recipe.name}
+          </h3>
+          <p className="text-muted-foreground">
+            {showArabic ? recipe.descriptionArabic : recipe.description}
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowArabic(!showArabic)}
+          className="mr-2"
+        >
+          {showArabic ? 'EN' : 'عربي'}
+        </Button>
+      </div>
+
+      {/* Recipe Info */}
+      <div className="flex flex-wrap gap-4 mb-4">
+        <div className="flex items-center gap-1 text-sm">
+          <Clock className="h-4 w-4 text-primary" />
+          <span>{recipe.cookingTime}</span>
+        </div>
+        <div className="flex items-center gap-1 text-sm">
+          <Users className="h-4 w-4 text-primary" />
+          <span>{recipe.servings} أشخاص</span>
+        </div>
+        <Badge className={getDifficultyColor(recipe.difficulty)}>
+          <ChefHat className="h-3 w-3 ml-1" />
+          {getDifficultyText(recipe.difficulty)}
+        </Badge>
+      </div>
+
+      <Separator className="my-4" />
+
+      {/* Ingredients */}
+      <div className="mb-4">
+        <h4 className="font-semibold mb-2 text-primary">المكونات:</h4>
+        <ul className="space-y-1">
+          {(showArabic ? recipe.ingredientsArabic : recipe.ingredients).map((ingredient, index) => (
+            <li key={index} className="text-sm flex items-center gap-2">
+              <span className="w-2 h-2 bg-primary rounded-full"></span>
+              {ingredient}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <Separator className="my-4" />
+
+      {/* Instructions */}
+      <div className="mb-4">
+        <h4 className="font-semibold mb-2 text-primary">طريقة التحضير:</h4>
+        <ol className="space-y-2">
+          {(showArabic ? recipe.instructionsArabic : recipe.instructions).map((instruction, index) => (
+            <li key={index} className="text-sm flex gap-3">
+              <span className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                {index + 1}
+              </span>
+              <span className="flex-1">{instruction}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <Separator className="my-4" />
+
+      {/* Video Links */}
+      <div>
+        <h4 className="font-semibold mb-3 text-primary">شاهد الفيديوهات:</h4>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {recipe.videoLinks.youtube && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 hover:bg-red-50 hover:border-red-300"
+              onClick={() => openVideoLink('youtube', recipe.videoLinks.youtube)}
+            >
+              <Youtube className="h-4 w-4 text-red-600" />
+              يوتيوب
+            </Button>
+          )}
+          {recipe.videoLinks.instagram && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 hover:bg-pink-50 hover:border-pink-300"
+              onClick={() => openVideoLink('instagram', recipe.videoLinks.instagram)}
+            >
+              <Instagram className="h-4 w-4 text-pink-600" />
+              انستغرام
+            </Button>
+          )}
+          {recipe.videoLinks.facebook && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 hover:bg-blue-50 hover:border-blue-300"
+              onClick={() => openVideoLink('facebook', recipe.videoLinks.facebook)}
+            >
+              <Facebook className="h-4 w-4 text-blue-600" />
+              فيسبوك
+            </Button>
+          )}
+          {recipe.videoLinks.tiktok && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 hover:bg-gray-50 hover:border-gray-300"
+              onClick={() => openVideoLink('tiktok', recipe.videoLinks.tiktok)}
+            >
+              <Zap className="h-4 w-4 text-gray-600" />
+              تيك توك
+            </Button>
+          )}
+          {recipe.videoLinks.blog && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 hover:bg-green-50 hover:border-green-300"
+              onClick={() => openVideoLink('blog', recipe.videoLinks.blog)}
+            >
+              <Globe className="h-4 w-4 text-green-600" />
+              مدونات
+            </Button>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+};
