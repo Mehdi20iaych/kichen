@@ -89,12 +89,13 @@ Your job is to suggest **2-3 different meals** that:
 2. Match the cooking time, difficulty, and number of people.
 3. Fits the chosen cuisine type and meal type (${mealType}).
 4. Matches the dietary goal:
-   - If lose weight → keep calories low, use healthy cooking methods
-   - If gain weight → high-calorie but nutritious meals
-   - If maintain weight → balanced calorie count
-5. Include the estimated total **calories per person** for each meal.
+   - If lose weight → keep calories low (400-600 calories per person), use healthy cooking methods
+   - If gain weight → high-calorie but nutritious meals (700-1000 calories per person)
+   - If maintain weight → balanced calorie count (500-800 calories per person)
+5. Include the estimated total **calories per person** for each meal as a NUMBER ONLY.
 6. Provide clear cooking instructions.
 7. **IMPORTANT**: Use only Arabic numerals (1, 2, 3, 4...) and Arabic alphabet in your response. Do NOT use any other number formats.
+8. **CALORIES MUST BE A CLEAR NUMBER** - write only the number, like: 650 or 420
 
 If the ingredients are not enough, say: "Ma kaynach l-mawadd li kafiin. Tqdar tzid: [list of missing ingredients]".
 
@@ -106,7 +107,7 @@ Respond in Moroccan Arabic (Darija), with this format for EACH meal:
 - L-wa9t li ghadi takhod:
 - S3ouba:
 - Cuisine:
-- Calories (per person):
+- Calories:
 - L-3dad dyal nass:
 - Kifach tdiro (instructions):
 
