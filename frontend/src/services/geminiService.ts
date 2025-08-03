@@ -49,16 +49,30 @@ export class GeminiService {
   private buildMoroccanPrompt(ingredients: string[], preferences: any, excludeRecipes: string[] = []): string {
     const ingredientsList = ingredients.join(', ');
     
-    // Determine dietary goal - default to maintain weight
-    const goal = preferences.dietaryGoal || 'maintain weight';
+    // Determine dietary goal with the new diet type
+    const dietType = preferences.dietType || 'maintain_weight';
+    let dietaryGoal = '';
+    switch (dietType) {
+      case 'lose_weight':
+        dietaryGoal = 'lose weight (low calories, healthy ingredients)';
+        break;
+      case 'gain_weight':
+        dietaryGoal = 'gain weight (high calories, nutritious)';
+        break;
+      case 'maintain_weight':
+      default:
+        dietaryGoal = 'maintain weight (balanced calories)';
+        break;
+    }
     
     // Map preferences to the expected format
     const time = preferences.time || '30';
     const difficulty = this.mapDifficulty(preferences.difficulty || 'medium');
     const people = preferences.servings || 4;
     const cuisine = this.mapCuisine(preferences.cuisine || 'moroccan');
+    const mealType = preferences.mealType || 'dinner';
     
-    let prompt = `You are a smart Moroccan cooking assistant. A user needs help choosing what to cook for dinner.
+    let prompt = `You are a smart Moroccan cooking assistant. A user needs help choosing what to cook.
 
 They will give you:
 - The ingredients they have
@@ -66,23 +80,25 @@ They will give you:
 - The difficulty they prefer
 - The number of people to serve
 - The type of cuisine they want
+- Their dietary goal: ${dietaryGoal}
 
-Their dietary goal is set to: ${goal} (they want to lose weight, gain weight, or maintain weight).
-
-Your job is to suggest **ONE meal** that:
-1. Uses their available ingredients (suggest easy alternatives if something important is missing).
-2. Matches the cooking time, difficulty, and number of people.
-3. Fits the chosen cuisine type.
+Your job is to suggest **2-3 different meals** that:
+1. Use their available ingredients (suggest easy alternatives if something important is missing).
+2. Match the cooking time, difficulty, and number of people.
+3. Fits the chosen cuisine type and meal type (${mealType}).
 4. Matches the dietary goal:
-   - If the goal is to lose weight → keep calories low.
-   - If gain weight → high-calorie but healthy.
-   - If maintain → balanced calorie count.
-5. Includes the estimated total **calories per person**.
-6. Provides clear cooking instructions.
+   - If lose weight → keep calories low, use healthy cooking methods
+   - If gain weight → high-calorie but nutritious meals
+   - If maintain weight → balanced calorie count
+5. Include the estimated total **calories per person** for each meal.
+6. Provide clear cooking instructions.
+7. **IMPORTANT**: Use only Arabic numerals (1, 2, 3, 4...) and Arabic alphabet in your response. Do NOT use any other number formats.
 
 If the ingredients are not enough, say: "Ma kaynach l-mawadd li kafiin. Tqdar tzid: [list of missing ingredients]".
 
-Respond in Moroccan Arabic (Darija), with this format:
+Respond in Moroccan Arabic (Darija), with this format for EACH meal:
+
+=== Meal 1 ===
 - Smiya dyal l-makla:
 - L-mawadd li ghadi tkhdem bihom:
 - L-wa9t li ghadi takhod:
@@ -92,12 +108,19 @@ Respond in Moroccan Arabic (Darija), with this format:
 - L-3dad dyal nass:
 - Kifach tdiro (instructions):
 
+=== Meal 2 ===
+[Same format]
+
+=== Meal 3 ===
+[Same format if applicable]
+
 User Input:
 - L-mawadd: ${ingredientsList}
 - L-wa9t: ${time} minutes
 - S3ouba: ${difficulty}
 - 3dad dyal nass: ${people}
-- No3 dyal l-matbakh: ${cuisine}`;
+- No3 dyal l-matbakh: ${cuisine}
+- Diet goal: ${dietaryGoal}`;
 
     if (excludeRecipes.length > 0) {
       prompt += `\n\nMa tqtarachch had l-mawaakil li daro mn 9bal: ${excludeRecipes.join(', ')}`;
