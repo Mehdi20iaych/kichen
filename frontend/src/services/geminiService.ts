@@ -22,6 +22,8 @@ export interface Recipe {
   difficulty: 'easy' | 'medium' | 'hard';
   cookingTime: string;
   servings: number;
+  calories: number;
+  caloriesPercentage: number;
 }
 
 export class GeminiService {
