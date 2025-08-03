@@ -205,7 +205,7 @@ User Input:
     return recipes.length > 0 ? recipes : this.getMoroccanFallbackRecipes(dietType);
   }
 
-  private parseMoroccanRecipeBlock(text: string): Recipe | null {
+  private parseMoroccanRecipeBlock(text: string, dietType: string = 'maintain_weight'): Recipe | null {
     const lines = text.split('\n').map(line => line.trim()).filter(line => line);
     
     let name = '';
@@ -213,7 +213,7 @@ User Input:
     let instructions: string[] = [];
     let cookingTime = '30 دقيقة';
     let servings = 4;
-    let calories = 0;
+    let calories = 500; // Default calories
     
     for (const line of lines) {
       if (line.includes('Smiya dyal l-makla:')) {
@@ -228,9 +228,13 @@ User Input:
       } else if (line.includes('L-3dad dyal nass:')) {
         const servingsText = line.replace('- L-3dad dyal nass:', '').replace('L-3dad dyal nass:', '').trim();
         servings = parseInt(servingsText) || 4;
-      } else if (line.includes('Calories (per person):')) {
-        const caloriesText = line.replace('- Calories (per person):', '').replace('Calories (per person):', '').trim();
-        calories = parseInt(caloriesText) || 0;
+      } else if (line.includes('Calories:')) {
+        const caloriesText = line.replace('- Calories:', '').replace('Calories:', '').trim();
+        // Extract number from calories text
+        const caloriesMatch = caloriesText.match(/\d+/);
+        if (caloriesMatch) {
+          calories = parseInt(caloriesMatch[0]);
+        }
       } else if (line.includes('Kifach tdiro')) {
         // Start collecting instructions from the next lines
         const instructionStart = lines.indexOf(line);
@@ -244,6 +248,9 @@ User Input:
     }
 
     if (!name) return null;
+
+    // Calculate calorie percentage based on diet type
+    const caloriesPercentage = this.calculateCaloriePercentage(calories, dietType);
 
     return {
       name: name,
@@ -263,7 +270,9 @@ User Input:
       },
       difficulty: 'medium' as const,
       cookingTime,
-      servings
+      servings,
+      calories,
+      caloriesPercentage
     };
   }
 
