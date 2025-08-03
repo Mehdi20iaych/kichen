@@ -125,9 +125,19 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe }) => {
           <Users className="h-4 w-4 text-primary" />
           <span>{recipe.servings} أشخاص</span>
         </div>
+        <div className="flex items-center gap-1 text-sm">
+          <Flame className={`h-4 w-4 ${getCalorieColor(recipe.caloriesPercentage)}`} />
+          <span className={getCalorieColor(recipe.caloriesPercentage)}>
+            {recipe.calories} سعرة حرارية
+          </span>
+        </div>
         <Badge className={`${getDifficultyColor(recipe.difficulty)} transition-all duration-300 hover:scale-105`}>
           <ChefHat className="h-3 w-3 ml-1" />
           {getDifficultyText(recipe.difficulty)}
+        </Badge>
+        <Badge className={`${getCalorieBadgeColor(recipe.caloriesPercentage)} transition-all duration-300 hover:scale-105`}>
+          <Flame className="h-3 w-3 ml-1" />
+          {recipe.caloriesPercentage}% من احتياجك اليومي
         </Badge>
       </div>
 
