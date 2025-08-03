@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      meal_history: {
+        Row: {
+          created_at: string
+          id: string
+          ingredients: string[]
+          preferences: Json | null
+          recipe_name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ingredients: string[]
+          preferences?: Json | null
+          recipe_name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ingredients?: string[]
+          preferences?: Json | null
+          recipe_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -68,6 +103,27 @@ export type Database = {
           name?: string
           updated_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      users: {
+        Row: {
+          created_at: string
+          id: string
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          updated_at?: string
+          username?: string
         }
         Relationships: []
       }

@@ -3,9 +3,13 @@ import { ChefHatIcon } from '@/components/ui/chef-hat';
 import { IngredientSelector } from '@/components/IngredientSelector';
 import { PreferencesForm } from '@/components/PreferencesForm';
 import { RecipeCard } from '@/components/RecipeCard';
+import { AuthForm } from '@/components/AuthForm';
+import { UserProfile } from '@/components/UserProfile';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/hooks/useAuth';
+import { useMealHistory } from '@/hooks/useMealHistory';
 import { GeminiService, type Recipe } from '@/services/geminiService';
 import { Loader2, Sparkles, Utensils, ArrowRight, ArrowLeft } from 'lucide-react';
 
@@ -18,8 +22,15 @@ const Index = () => {
   const [followUpQuestion, setFollowUpQuestion] = useState('');
   const [isAnimating, setIsAnimating] = useState(false);
   const { toast } = useToast();
+  const { user, login, logout, loading: authLoading } = useAuth();
+  const { mealHistory, addToHistory, getRecentMealNames } = useMealHistory(user?.id || null);
 
   const geminiService = new GeminiService();
+
+  // Show auth form if not logged in
+  if (!user) {
+    return <AuthForm onLogin={login} loading={authLoading} />;
+  }
 
   const handleNext = () => {
     if (step === 1 && selectedIngredients.length === 0) {
@@ -48,13 +59,25 @@ const Index = () => {
   const handleGetRecipes = async () => {
     setLoading(true);
     try {
-      const recipesData = await geminiService.getRecipeSuggestions(selectedIngredients, preferences);
+      // Get recent meals to avoid repetition
+      const recentMeals = getRecentMealNames();
+      
+      const recipesData = await geminiService.getRecipeSuggestions(
+        selectedIngredients, 
+        preferences, 
+        recentMeals
+      );
       setRecipes(recipesData);
       setStep(3);
       
+      // Add the first recipe to history automatically
+      if (recipesData.length > 0) {
+        await addToHistory(recipesData[0], selectedIngredients, preferences);
+      }
+      
       toast({
         title: "نجح!",
-        description: `تم العثور على ${recipesData.length} وصفة مناسبة لك`,
+        description: `تم العثور على ${recipesData.length} وصفة جديدة مناسبة لك`,
       });
     } catch (error) {
       console.error('Error:', error);
@@ -89,17 +112,35 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-warm-cream to-background">
       {/* Header */}
       <header className="py-8 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <ChefHatIcon className="h-12 w-12 text-primary float-animation" />
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-              شنو ندير للعشاء؟
-            </h1>
-            <Sparkles className="h-8 w-8 text-golden-yellow float-animation" />
+        <div className="max-w-4xl mx-auto">
+          {/* User Profile */}
+          <div className="mb-6">
+            <UserProfile
+              username={user.username}
+              mealCount={mealHistory.length}
+              onLogout={logout}
+              onViewHistory={() => {
+                toast({
+                  title: "قريباً",
+                  description: "ميزة عرض التاريخ ستكون متاحة قريباً",
+                });
+              }}
+            />
           </div>
-          <p className="text-xl text-muted-foreground arabic">
-            اكتشف وصفات لذيذة بناءً على المكونات المتوفرة لديك
-          </p>
+          
+          {/* Title */}
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <ChefHatIcon className="h-12 w-12 text-primary float-animation" />
+              <h1 className="text-4xl md:text-5xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+                شنو ندير للعشاء؟
+              </h1>
+              <Sparkles className="h-8 w-8 text-golden-yellow float-animation" />
+            </div>
+            <p className="text-xl text-muted-foreground arabic">
+              اكتشف وصفات لذيذة بناءً على المكونات المتوفرة لديك
+            </p>
+          </div>
         </div>
       </header>
 
