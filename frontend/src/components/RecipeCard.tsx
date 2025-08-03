@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Clock, Users, ChefHat, Youtube, Instagram, Facebook, Zap, Globe, Heart } from 'lucide-react';
+import { Clock, Users, ChefHat, Youtube, Instagram, Facebook, Zap, Globe, Heart, Flame } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import type { Recipe } from '@/services/geminiService';
 
