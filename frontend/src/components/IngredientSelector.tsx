@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Plus, Search } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { X, Plus, Search, ChefHat, Carrot, Wheat, Milk, Sparkles, Leaf } from 'lucide-react';
 
 interface IngredientSelectorProps {
   onIngredientsChange: (ingredients: string[]) => void;
@@ -12,37 +12,40 @@ interface IngredientSelectorProps {
 }
 
 const ingredientCategories = {
+  popular: {
+    name: 'الأكثر استخداماً',
+    icon: ChefHat,
+    items: ['دجاج', 'أرز', 'طماطم', 'بصل', 'ثوم', 'زيت زيتون', 'ملح', 'فلفل أسود', 'بيض', 'حليب', 'جبن', 'خبز']
+  },
   proteins: {
     name: 'لحوم وبروتين',
+    icon: ChefHat,
     items: ['دجاج', 'لحم بقري', 'لحم غنم', 'سمك', 'جمبري', 'بيض', 'تونة', 'سردين', 'كبدة', 'لحم مفروم']
   },
   vegetables: {
     name: 'خضروات',
-    items: ['طماطم', 'بصل', 'ثوم', 'جزر', 'بطاطس', 'كوسة', 'باذنجان', 'فلفل أحمر', 'فلفل أخضر', 'خيار', 'خس', 'سبانخ', 'ملفوف', 'قرنبيط', 'بروكولي', 'فجل']
+    icon: Carrot,
+    items: ['طماطم', 'بصل', 'ثوم', 'جزر', 'بطاطس', 'كوسة', 'باذنجان', 'فلفل أحمر', 'فلفل أخضر', 'خيار', 'خس', 'سبانخ', 'ملفوف', 'قرنبيط', 'بروكولي']
   },
   grains: {
     name: 'حبوب ونشويات',
+    icon: Wheat,
     items: ['أرز', 'أرز بسمتي', 'كسكس', 'برغل', 'شعير', 'معكرونة', 'دقيق', 'سميد', 'خبز', 'رقاق', 'بطاطا حلوة']
-  },
-  legumes: {
-    name: 'بقوليات',
-    items: ['حمص', 'عدس أحمر', 'عدس أخضر', 'فول', 'لوبيا', 'فاصوليا بيضاء', 'فاصوليا حمراء', 'حمص حب']
   },
   dairy: {
     name: 'ألبان وأجبان',
-    items: ['حليب', 'جبن', 'جبن مغربي', 'زبدة', 'كريمة طبخ', 'جبن أبيض', 'لبن رائب', 'جبن شيدر']
+    icon: Milk,
+    items: ['حليب', 'جبن', 'جبن مغربي', 'زبدة', 'كريمة طبخ', 'جبن أبيض', 'لبن رائب']
   },
   spices: {
     name: 'بهارات وتوابل',
-    items: ['ملح', 'فلفل أسود', 'كمون', 'قرفة', 'هيل', 'زنجبيل', 'كركم', 'بابريكا', 'رأس الحانوت', 'الشريحة', 'فلفل حار', 'سمسم', 'كزبرة ناشفة']
+    icon: Sparkles,
+    items: ['ملح', 'فلفل أسود', 'كمون', 'قرفة', 'هيل', 'زنجبيل', 'كركم', 'بابريكا', 'رأس الحانوت', 'الشريحة', 'فلفل حار']
   },
   herbs: {
-    name: 'أعشاب طازجة',
-    items: ['بقدونس', 'كزبرة', 'نعناع', 'ريحان', 'زعتر', 'شبت', 'روزماري', 'معدنوس']
-  },
-  pantry: {
-    name: 'أساسيات المطبخ',
-    items: ['زيت زيتون', 'زيت عباد الشمس', 'خل', 'ليمون', 'عسل', 'سكر', 'ملح خشن', 'معجون طماطم', 'زيتون', 'مخللات', 'طحينة']
+    name: 'أعشاب وخضار ورقية',
+    icon: Leaf,
+    items: ['بقدونس', 'كزبرة', 'نعناع', 'ريحان', 'زعتر', 'شبت', 'معدنوس']
   }
 };
 
@@ -52,7 +55,7 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
 }) => {
   const [customIngredient, setCustomIngredient] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeCategory, setActiveCategory] = useState('proteins');
+  const [openSections, setOpenSections] = useState<string[]>(['popular']);
 
   const addIngredient = (ingredient: string) => {
     if (!selectedIngredients.includes(ingredient)) {
@@ -71,6 +74,14 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
       addIngredient(customIngredient.trim());
       setCustomIngredient('');
     }
+  };
+
+  const toggleSection = (section: string) => {
+    setOpenSections(prev => 
+      prev.includes(section) 
+        ? prev.filter(s => s !== section)
+        : [...prev, section]
+    );
   };
 
   // Get all ingredients for search
@@ -140,11 +151,12 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
       {/* Search Results */}
       {searchTerm && (
         <div className="mb-6">
-          <h4 className="text-sm font-medium mb-3">
+          <h4 className="text-lg font-medium mb-3 flex items-center gap-2">
+            <Search className="h-5 w-5" />
             نتائج البحث ({filteredIngredients.length}):
           </h4>
           {filteredIngredients.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {filteredIngredients.map((ingredient) => (
                 <Button
                   key={ingredient}
@@ -173,47 +185,59 @@ export const IngredientSelector: React.FC<IngredientSelectorProps> = ({
         </div>
       )}
 
-      {/* Category Tabs */}
+      {/* Category Sections */}
       {!searchTerm && (
-        <Tabs value={activeCategory} onValueChange={setActiveCategory} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-4">
-            {Object.entries(ingredientCategories).map(([key, category]) => (
-              <TabsTrigger
-                key={key}
-                value={key}
-                className="text-xs px-2 py-1 arabic"
-              >
-                {category.name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
-          {Object.entries(ingredientCategories).map(([key, category]) => (
-            <TabsContent key={key} value={key} className="mt-4">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-                {category.items.map((ingredient) => (
+        <div className="space-y-4">
+          {Object.entries(ingredientCategories).map(([key, category]) => {
+            const Icon = category.icon;
+            const isOpen = openSections.includes(key);
+            
+            return (
+              <Collapsible key={key} open={isOpen} onOpenChange={() => toggleSection(key)}>
+                <CollapsibleTrigger asChild>
                   <Button
-                    key={ingredient}
-                    variant={selectedIngredients.includes(ingredient) ? "default" : "outline"}
-                    size="sm"
-                    className={`text-sm transition-all duration-300 transform hover:scale-105 ${
-                      selectedIngredients.includes(ingredient)
-                        ? 'bg-gradient-primary hover:bg-gradient-accent text-white shadow-lg'
-                        : 'hover:bg-gradient-secondary hover:shadow-md'
-                    }`}
-                    onClick={() => 
-                      selectedIngredients.includes(ingredient)
-                        ? removeIngredient(ingredient)
-                        : addIngredient(ingredient)
-                    }
+                    variant="ghost"
+                    className="w-full justify-between p-4 h-auto hover:bg-gradient-secondary transition-all duration-300"
                   >
-                    {ingredient}
+                    <div className="flex items-center gap-3">
+                      <Icon className="h-5 w-5 text-primary" />
+                      <span className="text-lg font-medium">{category.name}</span>
+                      <Badge variant="secondary" className="text-xs">
+                        {category.items.length}
+                      </Badge>
+                    </div>
+                    <div className={`transform transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}>
+                      ⌄
+                    </div>
                   </Button>
-                ))}
-              </div>
-            </TabsContent>
-          ))}
-        </Tabs>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="pt-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 p-4 bg-gradient-to-r from-warm-cream to-background rounded-lg">
+                    {category.items.map((ingredient) => (
+                      <Button
+                        key={ingredient}
+                        variant={selectedIngredients.includes(ingredient) ? "default" : "outline"}
+                        size="sm"
+                        className={`text-sm transition-all duration-300 transform hover:scale-105 ${
+                          selectedIngredients.includes(ingredient)
+                            ? 'bg-gradient-primary hover:bg-gradient-accent text-white shadow-lg'
+                            : 'hover:bg-gradient-secondary hover:shadow-md'
+                        }`}
+                        onClick={() => 
+                          selectedIngredients.includes(ingredient)
+                            ? removeIngredient(ingredient)
+                            : addIngredient(ingredient)
+                        }
+                      >
+                        {ingredient}
+                      </Button>
+                    ))}
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+            );
+          })}
+        </div>
       )}
     </Card>
   );
